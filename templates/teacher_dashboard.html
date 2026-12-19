@@ -5,480 +5,1009 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Teacher Dashboard | Face Attendance System</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary-color: #3a5a78;
-            --secondary-color: #2c3e50;
-            --accent-color: #3498db;
-            --light-color: #f8f9fa;
-            --dark-color: #212529;
-            --success-color: #2ecc71;
-            --warning-color: #f39c12;
-            --danger-color: #e74c3c;
-            --border-radius: 8px;
-            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            --transition: all 0.3s ease;
+            --sidebar: #12344d;
+            --sidebar-hover: #1b4664;
+            --sidebar-text: #c9d6e2;
+            --primary: #1f5f99;
+            --primary-dark: #174a78;
+            --bg: #f3f5f8;
+            --surface: #ffffff;
+            --surface-alt: #f8fafc;
+            --border: #e3e8ef;
+            --text: #1d2733;
+            --muted: #667385;
+            --present: #157a3a;
+            --present-bg: #dcf2e3;
+            --absent: #b42318;
+            --absent-bg: #fde3e1;
+            --none: #7a8594;
+            --none-bg: #eef1f4;
+            --warning: #b25e09;
+            --warning-bg: #fff1dc;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 2px 8px rgba(16, 24, 40, .05);
+            --shadow-hover: 0 4px 16px rgba(16, 24, 40, .10);
+            --sidebar-width: 248px;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: 'Poppins', sans-serif;
-            background-color: #f5f7fa;
-            color: var(--dark-color);
-            line-height: 1.6;
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            font-size: 15px;
         }
 
-        /* Navigation */
-        .navbar {
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            color: white;
-            padding: 1rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: var(--box-shadow);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
+        h1, h2, h3 { font-family: 'Poppins', 'Inter', sans-serif; font-weight: 600; line-height: 1.25; }
+        a { color: var(--primary); }
+        .num { font-variant-numeric: tabular-nums; }
 
-        .logo h2 {
-            font-weight: 600;
-            margin: 0;
-        }
-
-        .logo a {
-            color: white;
-            text-decoration: none;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 1.5rem;
-        }
-
-        .nav-links a {
-            color: white;
-            text-decoration: none;
-            font-weight: 500;
-            transition: var(--transition);
-            padding: 0.5rem 1rem;
-            border-radius: var(--border-radius);
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .nav-links a:hover {
-            background-color: rgba(255, 255, 255, 0.2);
-        }
-
-        /* Dashboard Container */
-        .container {
-            max-width: 1400px;
-            margin: 2rem auto;
-            padding: 0 1.5rem;
-        }
-
-        /* Welcome Section */
-        .welcome-section {
-            background: white;
-            border-radius: var(--border-radius);
-            padding: 1.5rem;
-            box-shadow: var(--box-shadow);
-            margin-bottom: 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-
-        .welcome-message h2 {
-            font-size: 1.8rem;
-            color: var(--primary-color);
-            margin-bottom: 0.5rem;
-        }
-
-        .welcome-message p {
-            color: #6c757d;
-        }
-
-        .class-info {
-            background-color: #f8f9fa;
-            padding: 1rem;
-            border-radius: var(--border-radius);
-            border-left: 4px solid var(--accent-color);
-        }
-
-        .class-info p {
-            font-weight: 500;
-        }
-
-        /* Stats Cards */
-        .stats-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .stat-card {
-            background: white;
-            border-radius: var(--border-radius);
-            padding: 1.5rem;
-            box-shadow: var(--box-shadow);
-            transition: var(--transition);
+        /* ---------- Sidebar ---------- */
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: var(--sidebar-width);
+            background: var(--sidebar);
+            color: var(--sidebar-text);
             display: flex;
             flex-direction: column;
+            padding: 20px 14px;
+            z-index: 50;
+        }
+
+        .brand {
+            display: flex;
             align-items: center;
-            text-align: center;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-        }
-
-        .stat-card i {
-            font-size: 2rem;
-            margin-bottom: 1rem;
-            color: var(--accent-color);
-        }
-
-        .stat-card h3 {
-            font-size: 1.2rem;
-            margin-bottom: 0.5rem;
-            color: var(--primary-color);
-        }
-
-        .stat-card p {
-            font-size: 2rem;
+            gap: 10px;
+            color: #fff;
+            text-decoration: none;
+            padding: 4px 10px 22px;
+            font-family: 'Poppins', sans-serif;
             font-weight: 600;
-            color: var(--dark-color);
+            font-size: 1.02rem;
         }
 
-        /* Tables */
-        .table-section {
-            background: white;
-            border-radius: var(--border-radius);
-            padding: 1.5rem;
-            box-shadow: var(--box-shadow);
-            margin-bottom: 2rem;
+        .brand i {
+            width: 34px; height: 34px;
+            display: grid; place-items: center;
+            background: rgba(255, 255, 255, .12);
+            border-radius: 9px;
         }
 
-        .section-header {
+        .nav-label {
+            font-size: .72rem;
+            color: #8ea6bb;
+            padding: 14px 12px 6px;
+            letter-spacing: .02em;
+        }
+
+        .side-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+            transition: background-color .15s ease, color .15s ease;
+        }
+
+        .side-nav a i { width: 18px; text-align: center; }
+        .side-nav a:hover, .side-nav a:focus-visible { background: var(--sidebar-hover); color: #fff; outline: none; }
+        .side-nav a.active { background: rgba(255, 255, 255, .14); color: #fff; }
+
+        .sidebar-footer {
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, .1);
+            padding-top: 14px;
+        }
+
+        .teacher-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 10px 12px;
+            color: #fff;
+        }
+
+        .avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: #2d6f9e;
+            display: grid; place-items: center;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .teacher-chip small { display: block; color: #8ea6bb; }
+
+        .topbar { display: none; }
+
+        /* ---------- Layout ---------- */
+        .main {
+            margin-left: var(--sidebar-width);
+            padding: 28px 32px 48px;
+            max-width: 1500px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 { font-size: 1.6rem; }
+        .page-header p { color: var(--muted); margin-top: 4px; }
+
+        .class-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-weight: 600;
+            box-shadow: var(--shadow);
+        }
+
+        .class-badge i { color: var(--primary); }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px 22px;
+            margin-bottom: 24px;
+        }
+
+        .panel-head {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1.5rem;
+            gap: 12px;
             flex-wrap: wrap;
-            gap: 1rem;
+            margin-bottom: 16px;
         }
 
-        .section-header h3 {
-            font-size: 1.5rem;
-            color: var(--dark-color);
-            display: flex;
+        .panel-head h2 { font-size: 1.12rem; display: flex; align-items: center; gap: 10px; }
+        .panel-head h2 i { color: var(--primary); }
+        .panel-sub { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+
+        /* ---------- Class session panel ---------- */
+        .session-panel { border-left: 4px solid #9aa6b5; }
+        .session-panel.is-active { border-left-color: var(--present); }
+        .session-panel.not-ready { border-left-color: var(--warning); }
+
+        .session-status {
+            display: inline-flex;
             align-items: center;
-            gap: 10px;
+            gap: 7px;
+            font-size: .78rem;
+            font-weight: 700;
+            letter-spacing: .03em;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--none-bg);
+            color: #475467;
         }
 
-        .action-buttons {
-            margin: 20px 0;
+        .session-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+        .session-status.active { background: var(--present-bg); color: var(--present); }
+        .session-status.active::before { animation: blink 1.6s ease-in-out infinite; }
+        @keyframes blink { 50% { opacity: .35; } }
+        @media (prefers-reduced-motion: reduce) { .session-status.active::before { animation: none; } }
+
+        .session-facts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin: 16px 0 18px;
+        }
+
+        .session-facts div {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+        }
+
+        .session-facts span { display: block; color: var(--muted); font-size: .8rem; }
+        .session-facts strong { font-size: 1.05rem; }
+
+        .session-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .session-note { color: var(--muted); font-size: .9rem; }
+        .btn-start { background: var(--present); color: #fff; font-size: 1rem; padding: 12px 22px; min-height: 46px; }
+        .btn-start:hover { background: #106530; }
+        .btn-end { background: var(--absent); color: #fff; }
+        .btn-end:hover { background: #912018; }
+
+        .idle-session { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .idle-session p { color: var(--muted); margin-top: 4px; }
+
+        .recent { margin-top: 20px; }
+        .recent h3 { font-size: .95rem; margin-bottom: 8px; }
+        .recent .simple th, .recent .simple td { white-space: nowrap; }   /* scroll sideways on phones */
+        .tag { font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+        .tag-active { background: var(--present-bg); color: var(--present); }
+        .tag-ended { background: var(--none-bg); color: #475467; }
+
+        /* ---------- Summary cards ---------- */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 18px;
             display: flex;
-            gap: 10px;
-            justify-content: flex-start;
+            gap: 14px;
+            align-items: flex-start;
+            transition: box-shadow .2s ease, transform .2s ease;
+        }
+
+        .card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+
+        .card-icon {
+            flex: none;
+            width: 44px; height: 44px;
+            border-radius: 11px;
+            display: grid; place-items: center;
+            font-size: 1.1rem;
+        }
+
+        .card-icon.blue   { background: #e3eefa; color: var(--primary); }
+        .card-icon.green  { background: var(--present-bg); color: var(--present); }
+        .card-icon.red    { background: var(--absent-bg); color: var(--absent); }
+        .card-icon.teal   { background: #dff3f1; color: #0f766e; }
+        .card-icon.amber  { background: var(--warning-bg); color: var(--warning); }
+
+        .card-label { color: var(--muted); font-size: .86rem; font-weight: 500; }
+        .card-value { font-size: 1.65rem; font-weight: 700; line-height: 1.2; margin-top: 2px; }
+        .card-note { color: var(--muted); font-size: .78rem; margin-top: 2px; }
+
+        /* ---------- Filters ---------- */
+        .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+
+        .chip {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            border-radius: 999px;
+            padding: 7px 14px;
+            font: inherit;
+            font-size: .88rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color .15s ease, border-color .15s ease;
+        }
+
+        .chip:hover { border-color: var(--primary); background: #f1f6fc; }
+        .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+        .range-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 12px;
+        }
+
+        .field label {
+            display: block;
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+
+        .field input, .toolbar input[type=search], .toolbar select {
+            font: inherit;
+            font-size: .92rem;
+            color: var(--text);
+            background: var(--surface);
+            border: 1px solid #cfd7e2;
+            border-radius: var(--radius-sm);
+            padding: 8px 11px;
+            min-height: 40px;
+        }
+
+        .field input:focus, .toolbar input:focus, .toolbar select:focus {
+            outline: 2px solid rgba(31, 95, 153, .25);
+            border-color: var(--primary);
         }
 
         .btn {
             display: inline-flex;
             align-items: center;
-            padding: 10px 16px;
-            font-size: 16px;
-            font-weight: 500;
-            text-decoration: none;
-            border-radius: 8px;
-            transition: background-color 0.2s ease, color 0.2s ease;
-            border: none;
-            cursor: pointer;
-        }
-
-        .btn i {
-            margin-right: 8px;
-        }
-
-        .btn-secondary {
-            background-color: var(--primary-color);
-            color: #fff;
-        }
-
-        .btn-secondary:hover {
-            background-color: #111212;
-        }
-
-
-        .btn {
-            padding: 0.5rem 1rem;
-            border-radius: var(--border-radius);
-            cursor: pointer;
-            transition: var(--transition);
-            font-weight: 500;
-            border: none;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .btn-primary {
-            background-color: var(--primary-color);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background-color: #111212;
-        }
-
-        .btn-success {
-            background-color: var(--success-color);
-            color: white;
-        }
-
-        .btn-success:hover {
-            background-color: #27ae60;
-        }
-
-        .btn-warning {
-            background-color: var(--warning-color);
-            color: white;
-        }
-
-        .btn-warning:hover {
-            background-color: #e67e22;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1rem;
-        }
-
-        th, td {
-            padding: 1rem;
-            text-align: left;
-            border-bottom: 1px solid #e9ecef;
-        }
-
-        th {
-            background-color: #f8f9fa;
+            gap: 8px;
+            font: inherit;
+            font-size: .9rem;
             font-weight: 600;
-            color: #495057;
+            border-radius: var(--radius-sm);
+            padding: 9px 15px;
+            min-height: 40px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-outline { background: var(--surface); color: var(--text); border-color: #cfd7e2; }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-ghost { background: transparent; color: var(--muted); }
+        .btn-ghost:hover { color: var(--text); background: var(--surface-alt); }
+        .btn .spinner { display: none; }
+
+        .alert {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            border-radius: var(--radius-sm);
+            padding: 11px 14px;
+            margin-top: 14px;
+            font-size: .92rem;
+        }
+
+        .alert-error { background: var(--absent-bg); color: #8a1c13; }
+        .alert-info { background: #e8f1fb; color: #18466f; }
+        .form-error { display: none; }
+        .form-error.show { display: flex; }
+
+        /* ---------- Matrix ---------- */
+        .range-line {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 18px;
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        .range-line strong { color: var(--text); }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            margin: 16px 0 12px;
+        }
+
+        .toolbar-left, .toolbar-right { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+        .search { position: relative; }
+        .search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: .85rem; }
+        .toolbar .search input { padding-left: 34px; width: 240px; }
+
+        .toggle { display: inline-flex; align-items: center; gap: 7px; font-size: .9rem; color: var(--muted); cursor: pointer; }
+
+        .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .84rem; color: var(--muted); margin-bottom: 12px; }
+        .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+        .table-wrap {
+            overflow: auto;
+            max-height: min(70vh, 680px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table.matrix {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+            font-size: .88rem;
+        }
+
+        .matrix th, .matrix td {
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+            white-space: nowrap;
+            background: var(--surface);
+        }
+
+        .matrix thead th {
             position: sticky;
             top: 0;
+            z-index: 2;
+            background: #eef2f7;
+            font-weight: 600;
+            color: #3c4a5c;
+            font-size: .8rem;
         }
 
-        tr:hover {
-            background-color: #f8f9fa;
+        .matrix thead th small { display: block; font-weight: 500; color: var(--muted); font-size: .72rem; }
+        .matrix thead th.weekend small { color: #a05a00; }
+
+        .matrix tbody tr:nth-child(even) td { background: var(--surface-alt); }
+        .matrix tbody tr:hover td { background: #edf4fb; }
+
+        .matrix .col-roll, .matrix .col-name { position: sticky; z-index: 1; text-align: left; }
+        .matrix .col-roll { left: 0; width: 76px; min-width: 76px; }
+        .matrix .col-name { left: 76px; min-width: 190px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; box-shadow: 1px 0 0 var(--border); font-weight: 500; }
+        .matrix thead .col-roll, .matrix thead .col-name { z-index: 3; }
+        .matrix .col-total { font-weight: 600; }
+        .matrix tfoot td { position: sticky; bottom: 0; background: #eef2f7; font-weight: 600; font-size: .8rem; color: #3c4a5c; }
+        .matrix tfoot .col-roll, .matrix tfoot .col-name { z-index: 3; }
+
+        .status {
+            display: inline-grid;
+            place-items: center;
+            width: 28px; height: 26px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: .8rem;
         }
 
-        .present {
-            color: var(--success-color);
+        .status-P { background: var(--present-bg); color: var(--present); }
+        .status-A { background: var(--absent-bg); color: var(--absent); }
+        .status-none { background: var(--none-bg); color: var(--none); font-weight: 500; }
+
+        .pct { display: inline-block; min-width: 62px; padding: 3px 8px; border-radius: 999px; font-weight: 600; }
+        .pct-ok { background: var(--present-bg); color: var(--present); }
+        .pct-low { background: var(--absent-bg); color: var(--absent); }
+        .pct-none { color: var(--none); }
+
+        tr.low-row .col-name::after {
+            content: "\f071";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            color: var(--absent);
+            margin-left: 6px;
+            font-size: .75rem;
         }
 
-        .absent {
-            color: var(--danger-color);
+        .no-match td { text-align: center !important; color: var(--muted); padding: 24px; }
+
+        .pager {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            font-size: .88rem;
+            color: var(--muted);
         }
 
-        /* Attendance Chart */
-        .chart-container {
-            height: 300px;
-            margin-top: 1.5rem;
+        .pager-links { display: flex; gap: 6px; flex-wrap: wrap; }
+        .pager a, .pager span.current {
+            padding: 6px 11px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            text-decoration: none;
+            color: var(--text);
+            background: var(--surface);
+        }
+        .pager a:hover { border-color: var(--primary); color: var(--primary); }
+        .pager span.current { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+        .class-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
         }
 
-        /* Responsive */
-        @media (max-width: 768px) {
-            .navbar {
-                flex-direction: column;
-                padding: 1rem;
+        .class-summary div {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 11px 14px;
+        }
+
+        .class-summary span { display: block; color: var(--muted); font-size: .8rem; }
+        .class-summary strong { font-size: 1.15rem; }
+
+        .empty {
+            text-align: center;
+            padding: 44px 20px;
+            color: var(--muted);
+        }
+
+        .empty i { font-size: 2.2rem; color: #b6c2d0; margin-bottom: 12px; }
+        .empty h3 { color: var(--text); font-size: 1.05rem; margin-bottom: 6px; }
+        .empty .presets { justify-content: center; margin: 16px 0 0; }
+
+        /* ---------- Collapsible sections (log, student list) ---------- */
+        details.panel > summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        details.panel > summary::-webkit-details-marker { display: none; }
+        details.panel > summary h2 { font-size: 1.12rem; display: flex; align-items: center; gap: 10px; }
+        details.panel > summary h2 i { color: var(--primary); }
+        details.panel > summary .chev { transition: transform .2s ease; color: var(--muted); }
+        details.panel[open] > summary .chev { transform: rotate(180deg); }
+        details.panel[open] > summary { margin-bottom: 14px; }
+
+        table.simple { width: 100%; border-collapse: collapse; font-size: .9rem; }
+        .simple th, .simple td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        .simple thead th { position: sticky; top: 0; background: #eef2f7; font-weight: 600; color: #3c4a5c; }
+        .simple tbody tr:nth-child(even) td { background: var(--surface-alt); }
+        .simple tbody tr:hover td { background: #edf4fb; }
+        .simple-wrap { max-height: 420px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+
+        /* ---------- Loading overlay ---------- */
+        .loading {
+            position: fixed;
+            inset: 0;
+            background: rgba(243, 245, 248, .7);
+            display: none;
+            place-items: center;
+            z-index: 100;
+        }
+
+        .loading-box {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-hover);
+            padding: 16px 22px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .loading-box i { color: var(--primary); }
+        body.is-loading .loading { display: grid; }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-100%); transition: transform .25s ease; }
+            body.nav-open .sidebar { transform: none; box-shadow: 0 0 40px rgba(0, 0, 0, .3); }
+            .main { margin-left: 0; padding: 20px 20px 40px; }
+
+            .topbar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                background: var(--sidebar);
+                color: #fff;
+                padding: 12px 16px;
+                position: sticky;
+                top: 0;
+                z-index: 40;
             }
 
-            .nav-links {
-                margin-top: 1rem;
-                flex-wrap: wrap;
-                justify-content: center;
-            }
-
-            .action-buttons {
-                flex-wrap: wrap;
-            }
+            .topbar a { color: #fff; text-decoration: none; font-family: 'Poppins', sans-serif; font-weight: 600; }
+            .topbar button { background: rgba(255, 255, 255, .12); color: #fff; border: 0; border-radius: 8px; width: 40px; height: 40px; font-size: 1.05rem; cursor: pointer; }
+            .scrim { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, .35); z-index: 45; }
+            body.nav-open .scrim { display: block; }
         }
 
-        /* Toggle Animation */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
+        @media (max-width: 640px) {
+            body { font-size: 14px; }
+            .main { padding: 16px 16px 32px; }
+            .page-header h1 { font-size: 1.3rem; }
+            .panel { padding: 16px; }
+            .cards { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .card { padding: 14px; flex-direction: column; gap: 10px; }
+            .card-value { font-size: 1.35rem; }
+            .range-form .field { flex: 1 1 140px; }
+            .range-form .field input { width: 100%; }
+            .search, .toolbar .search input { width: 100%; }
+            .toolbar-left, .toolbar-right { width: 100%; }
+            .toolbar-right .btn { flex: 1 1 auto; justify-content: center; }
+            .matrix th, .matrix td { padding: 7px 6px; }
+            .matrix .col-roll { width: 58px; min-width: 58px; }
+            .matrix .col-name { left: 58px; min-width: 112px; max-width: 112px; }
+            .status { width: 24px; height: 24px; }
         }
 
-        .fade-in {
-            animation: fadeIn 0.3s ease-out forwards;
+        /* ---------- Print: just the matrix ---------- */
+        @media print {
+            @page { size: landscape; margin: 10mm; }
+            body { background: #fff; font-size: 11px; }
+            .sidebar, .topbar, .cards, .filters, .toolbar, .pager-links, details.panel, .loading, .no-print { display: none !important; }
+            .main { margin: 0; padding: 0; max-width: none; }
+            .panel { box-shadow: none; border: 0; padding: 0; }
+            .table-wrap { max-height: none; overflow: visible; border: 0; }
+            .matrix th, .matrix td { position: static !important; padding: 4px; }
+            .matrix tbody tr { display: table-row !important; }
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="logo">
-            <h2><a href="/"><i class="fas fa-camera"></i> Face Attendance System</a></h2>
-        </div>
-        <div class="nav-links">
-            <a href="/register"><i class="fas fa-user-plus"></i> Register</a>
-            <a href="/student"><i class="fas fa-user-graduate"></i> Student</a>
-            <a href="/teacher"><i class="fas fa-chalkboard-teacher"></i> Teacher</a>
-            <a href="/admin"><i class="fas fa-user-shield"></i> Admin</a>
-            <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
-        </div>
-    </nav>
+    {% include '_notifications.html' %}
+    {% set first_name = username[:1] %}
+    <header class="topbar">
+        <a href="{{ url_for('teacher_dashboard') }}"><i class="fas fa-camera"></i> Face Attendance</a>
+        <button type="button" id="navToggle" aria-label="Open menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+    </header>
+    <div class="scrim" id="navScrim"></div>
 
-    <div class="container">
-        <!-- Welcome Section -->
-        <div class="welcome-section">
-            <div class="welcome-message">
-                <h2>Welcome, {{ username }}</h2>
-                <p>Teacher Dashboard - Manage your class attendance efficiently</p>
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/"><i class="fas fa-camera"></i> Face Attendance</a>
+        <nav class="side-nav" aria-label="Teacher navigation">
+            <div class="nav-label">Teacher</div>
+            <a href="#overview" class="active"><i class="fas fa-gauge-high"></i> Overview</a>
+            <a href="#session"><i class="fas fa-chalkboard-user"></i> Class session</a>
+            <a href="#matrix"><i class="fas fa-table-cells"></i> Attendance matrix</a>
+            <a href="#log"><i class="fas fa-clock-rotate-left"></i> Check-in log</a>
+            <a href="#students"><i class="fas fa-user-graduate"></i> Students</a>
+            <a href="{{ url_for('teacher_report', **range_args) }}" target="_blank" rel="noopener"><i class="fas fa-file-lines"></i> Printable report</a>
+            <div class="nav-label">System</div>
+            <a href="/"><i class="fas fa-house"></i> Home</a>
+            <a href="/make_attendance"><i class="fas fa-camera"></i> Mark attendance</a>
+            <a href="/register"><i class="fas fa-user-plus"></i> Register student</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="teacher-chip">
+                <span class="avatar">{{ first_name }}</span>
+                <div>{{ username }}<small>Class {{ class_name }}</small></div>
             </div>
-            <div class="class-info">
-                <p><i class="fas fa-users"></i> Class: {{ class_name }}</p>
-            </div>
+            <nav class="side-nav"><a href="/logout"><i class="fas fa-right-from-bracket"></i> Logout</a></nav>
         </div>
+    </aside>
 
-        <!-- Stats Cards -->
-        <div class="stats-cards">
-            <div class="stat-card">
-                <i class="fas fa-users"></i>
-                <h3>Total Students</h3>
-                <p>{{ total_students }}</p>
+    <main class="main">
+        <div class="page-header" id="overview">
+            <div>
+                <h1>Welcome, {{ username }}</h1>
+                <p>{{ today.strftime('%A, %d %B %Y') }}: attendance overview for your class</p>
             </div>
-            <div class="stat-card">
-                <i class="fas fa-calendar-check"></i>
-                <h3>Today's Attendance</h3>
-                <p>{{ count }}/{{ total_students }}</p>
-            </div>
-            <div class="stat-card">
-                <i class="fas fa-percentage"></i>
-                <h3>Attendance Rate</h3>
-                <p>{{ rate }}%</p>
-            </div>
-            
+            <span class="class-badge"><i class="fas fa-users"></i> Class {{ class_name }}</span>
         </div>
 
-        <!-- Student List Section -->
-        <div class="table-section">
-            <div class="section-header">
-                <h3><i class="fas fa-user-graduate"></i> Student List</h3>
-                <div class="action-buttons">
-                    <button class="btn btn-primary" onclick="toggleStudentList()">
-                        <i class="fas fa-eye"></i> Toggle View
-                    </button>
-                    <button class="btn btn-success" onclick="exportStudentList()">
-                        <i class="fas fa-download"></i> Export
-                    </button>
+        <!-- Class session: start / live status / end -->
+        <section class="panel session-panel{{ ' is-active' if active_session }}{{ ' not-ready' if not sessions_ready }}" id="session" aria-labelledby="sessionTitle">
+            {% if not sessions_ready %}
+            <div class="panel-head">
+                <div>
+                    <h2 id="sessionTitle"><i class="fas fa-chalkboard-user"></i> Class Session</h2>
+                    <div class="panel-sub">Class sessions are not set up yet: the database needs migration 004 (class sessions). Please ask the administrator to apply it. Attendance marking is unavailable until then.</div>
                 </div>
             </div>
-            
-            <div id="studentListSection" style="display: none;">
-                <table>
+            {% elif active_session %}
+            <div class="panel-head">
+                <div>
+                    <h2 id="sessionTitle"><i class="fas fa-chalkboard-user"></i> Class in Session</h2>
+                    <div class="panel-sub">Students of class {{ active_session.class_name }} can mark attendance now.</div>
+                </div>
+                <span class="session-status active" data-session-status>ACTIVE</span>
+            </div>
+            <div class="session-facts">
+                <div><span>Class</span><strong>{{ active_session.class_name }}</strong></div>
+                <div><span>Teacher</span><strong>{{ active_session.teacher_name or '—' }}</strong></div>
+                <div><span>Start date</span><strong class="num">{{ active_session.started_at.strftime('%d-%m-%Y') }}</strong></div>
+                <div><span>Start time</span><strong class="num">{{ active_session.started_at.strftime('%H:%M:%S') }}</strong></div>
+                <div><span>Duration</span><strong class="num" data-started="{{ active_session.started_at.isoformat() }}" data-server-now="{{ now.isoformat() }}">{{ live.duration_seconds|duration }}</strong></div>
+                <div><span>Present so far</span><strong class="num">{{ live.present }} of {{ live.total }}</strong></div>
+            </div>
+            <div class="session-actions">
+                {% if owns_active %}
+                <form method="post" action="{{ url_for('teacher_end_class', session_id=active_session.id) }}" data-confirm-end>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-end"><i class="fas fa-stop"></i> End Class</button>
+                </form>
+                {% else %}
+                <span class="session-note"><i class="fas fa-circle-info"></i> Started by {{ active_session.teacher_name or 'another teacher' }}. Only that teacher or an administrator can end it.</span>
+                {% endif %}
+                <a class="btn btn-outline" href="{{ url_for('teacher_session_summary', session_id=active_session.id) }}"><i class="fas fa-list-check"></i> Live attendance</a>
+            </div>
+            {% else %}
+            <div class="idle-session">
+                <div>
+                    <h2 id="sessionTitle" style="font-size:1.12rem;display:flex;align-items:center;gap:10px"><i class="fas fa-chalkboard-user" style="color:var(--primary)"></i> No Class in Session <span class="session-status">NOT STARTED</span></h2>
+                    <p>Start the class to let students of class {{ class_name }} mark attendance. It stays open until you end it, even if you log out.</p>
+                </div>
+                <form method="post" action="{{ url_for('teacher_start_class') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="class_name" value="{{ class_name }}">
+                    <button type="submit" class="btn btn-start"><i class="fas fa-play"></i> Start Class</button>
+                </form>
+            </div>
+            {% endif %}
+            {% if recent_sessions %}
+            <div class="recent">
+                <h3>Recent sessions</h3>
+                <div class="simple-wrap">
+                    <table class="simple">
+                        <thead><tr><th>Date</th><th>Start</th><th>End</th><th>Duration</th><th>Teacher</th><th>Status</th><th>Present</th><th></th></tr></thead>
+                        <tbody>
+                            {% for s in recent_sessions %}
+                            <tr>
+                                <td class="num">{{ s.started_at.strftime('%d-%m-%Y') }}</td>
+                                <td class="num">{{ s.started_at.strftime('%H:%M') }}</td>
+                                <td class="num">{{ s.ended_at.strftime('%H:%M') if s.ended_at else '—' }}</td>
+                                <td class="num">{{ ((s.ended_at or now) - s.started_at).total_seconds()|duration }}</td>
+                                <td>{{ s.teacher_name or '—' }}</td>
+                                <td><span class="tag {{ 'tag-active' if s.status == 'ACTIVE' else 'tag-ended' }}">{{ s.status }}</span></td>
+                                <td class="num">{{ s.present }}</td>
+                                <td><a href="{{ url_for('teacher_session_summary', session_id=s.id) }}">Summary</a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- Summary cards (all values from the database) -->
+        <section class="cards" aria-label="Attendance summary">
+            <div class="card">
+                <div class="card-icon blue"><i class="fas fa-users"></i></div>
+                <div><div class="card-label">Total Students</div>
+                    <div class="card-value num" data-stat="total">{{ matrix.summary.students }}</div>
+                    <div class="card-note">Registered in {{ class_name }}</div></div>
+            </div>
+            <div class="card">
+                <div class="card-icon green"><i class="fas fa-user-check"></i></div>
+                <div><div class="card-label">Present Today</div>
+                    <div class="card-value num" data-stat="present-today">{{ today_stats.present }}</div>
+                    <div class="card-note">{{ today.strftime('%d %b %Y') }}</div></div>
+            </div>
+            <div class="card">
+                <div class="card-icon red"><i class="fas fa-user-xmark"></i></div>
+                <div><div class="card-label">Absent Today</div>
+                    <div class="card-value num" data-stat="absent-today">{{ today_stats.absent }}</div>
+                    <div class="card-note">Not yet marked today</div></div>
+            </div>
+            <div class="card">
+                <div class="card-icon teal"><i class="fas fa-chart-pie"></i></div>
+                <div><div class="card-label">Today's Attendance</div>
+                    <div class="card-value num" data-stat="today-pct">{{ '%.2f'|format(today_stats.percentage) ~ '%' if today_stats.percentage is not none else '–' }}</div>
+                    <div class="card-note">Present ÷ total students</div></div>
+            </div>
+            <div class="card">
+                <div class="card-icon amber"><i class="fas fa-calendar-week"></i></div>
+                <div><div class="card-label">Period Average</div>
+                    <div class="card-value num" data-stat="period-avg">{{ '%.2f'|format(matrix.summary.average) ~ '%' if matrix.summary.average is not none else '–' }}</div>
+                    <div class="card-note">{{ selection.start.strftime('%d %b') }} – {{ selection.end.strftime('%d %b %Y') }}</div></div>
+            </div>
+        </section>
+
+        <!-- Date range filter -->
+        <section class="panel filters" aria-labelledby="filterTitle">
+            <div class="panel-head">
+                <div>
+                    <h2 id="filterTitle"><i class="fas fa-filter"></i> Date range</h2>
+                    <div class="panel-sub">Choose a preset or a custom range (up to 366 days).</div>
+                </div>
+            </div>
+            <form method="get" action="{{ url_for('teacher_dashboard') }}" class="presets" data-loading>
+                {% for value, label in [('today', 'Today'), ('last7', 'Last 7 Days'), ('last30', 'Last 30 Days'), ('month', 'This Month')] %}
+                <button type="submit" name="range" value="{{ value }}" class="chip{{ ' active' if selection.preset == value and not selection.error }}">{{ label }}</button>
+                {% endfor %}
+                <button type="button" class="chip{{ ' active' if selection.preset == 'custom' }}" id="customChip">Custom Date Range</button>
+            </form>
+            <form method="get" action="{{ url_for('teacher_dashboard') }}" class="range-form" id="rangeForm" data-loading novalidate>
+                <input type="hidden" name="range" value="custom">
+                <div class="field">
+                    <label for="startDate">Start Date</label>
+                    <input type="date" id="startDate" name="start" value="{{ selection.start_input }}" max="{{ today.isoformat() }}" required>
+                </div>
+                <div class="field">
+                    <label for="endDate">End Date</label>
+                    <input type="date" id="endDate" name="end" value="{{ selection.end_input }}" max="{{ today.isoformat() }}" required>
+                </div>
+                <button type="submit" class="btn btn-primary" id="applyBtn"><i class="fas fa-check"></i> Apply Filter</button>
+                <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-ghost" data-loading><i class="fas fa-rotate-left"></i> Reset Filter</a>
+            </form>
+            <div class="alert alert-error form-error" id="rangeError" role="alert"><i class="fas fa-circle-exclamation"></i><span></span></div>
+            {% if selection.error %}
+            <div class="alert alert-error" role="alert"><i class="fas fa-circle-exclamation"></i>
+                <span>{{ selection.error }} Showing this month's attendance instead.</span></div>
+            {% endif %}
+        </section>
+
+        <!-- Attendance matrix -->
+        <section class="panel" id="matrix" aria-labelledby="matrixTitle">
+            <div class="panel-head">
+                <div>
+                    <h2 id="matrixTitle"><i class="fas fa-table-cells"></i> Attendance Matrix</h2>
+                    <div class="range-line">
+                        <span>Selected Date Range: <strong>{{ selection.start.strftime('%d-%m-%Y') }} to {{ selection.end.strftime('%d-%m-%Y') }}</strong></span>
+                        <span>Class: <strong>{{ class_name }}</strong></span>
+                        <span>Class days: <strong class="num">{{ matrix.summary.class_days }}</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            {% if not matrix.rows %}
+            <div class="empty">
+                <i class="fas fa-user-graduate"></i>
+                <h3>No students in class {{ class_name }} yet</h3>
+                <p>Students appear here once they register for this class.</p>
+            </div>
+            {% elif not matrix.summary.class_days %}
+            <div class="empty" id="noRecords">
+                <i class="fas fa-calendar-xmark"></i>
+                <h3>No attendance records for this period</h3>
+                <p>Nobody in class {{ class_name }} marked attendance between {{ selection.start.strftime('%d-%m-%Y') }} and {{ selection.end.strftime('%d-%m-%Y') }}.</p>
+                <form method="get" action="{{ url_for('teacher_dashboard') }}" class="presets" data-loading>
+                    <button type="submit" name="range" value="last30" class="chip">Last 30 Days</button>
+                    <button type="submit" name="range" value="month" class="chip">This Month</button>
+                </form>
+            </div>
+            {% else %}
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <div class="search">
+                        <i class="fas fa-magnifying-glass"></i>
+                        <input type="search" id="matrixSearch" placeholder="Search name or roll no" aria-label="Search students by name or roll number">
+                    </div>
+                    <select id="matrixSort" aria-label="Sort students">
+                        <option value="roll-asc">Roll No (ascending)</option>
+                        <option value="roll-desc">Roll No (descending)</option>
+                        <option value="name-asc">Name (A–Z)</option>
+                        <option value="name-desc">Name (Z–A)</option>
+                        <option value="pct-asc">Attendance % (lowest first)</option>
+                    </select>
+                    <label class="toggle"><input type="checkbox" id="lowOnly"> Below {{ low_threshold|int }}% only</label>
+                </div>
+                <div class="toolbar-right">
+                    <a class="btn btn-outline" href="{{ url_for('teacher_export_matrix_xlsx', **range_args) }}"><i class="fas fa-file-excel"></i> Excel</a>
+                    <a class="btn btn-outline" href="{{ url_for('teacher_export_matrix_csv', **range_args) }}"><i class="fas fa-file-csv"></i> CSV</a>
+                    <button type="button" class="btn btn-outline" id="printBtn"><i class="fas fa-print"></i> Print</button>
+                    <a class="btn btn-outline" href="{{ url_for('teacher_report', **range_args) }}" target="_blank" rel="noopener"><i class="fas fa-file-lines"></i> Report</a>
+                </div>
+            </div>
+
+            <div class="legend" aria-label="Legend">
+                <span><b class="status status-P">P</b> Present</span>
+                <span><b class="status status-A">A</b> Absent</span>
+                <span><b class="status status-none">–</b> No class held</span>
+                <span><b class="pct pct-low">&lt;{{ low_threshold|int }}%</b> Low attendance</span>
+            </div>
+
+            <div class="table-wrap">
+                <table class="matrix" id="matrixTable">
                     <thead>
                         <tr>
-                            <th>Roll No</th>
-                            <th>Name</th>
+                            <th class="col-roll" scope="col">Roll No</th>
+                            <th class="col-name" scope="col">Student Name</th>
+                            {% for d in matrix.dates[page_first:page_last] %}
+                            <th scope="col" class="{{ 'weekend' if d.weekday() >= 5 }}" title="{{ d.strftime('%A, %d %B %Y') }}">{{ d.strftime('%d %b') }}<small>{{ d.strftime('%a') }}</small></th>
+                            {% endfor %}
+                            <th scope="col" class="col-total">Present</th>
+                            <th scope="col" class="col-total">Absent</th>
+                            <th scope="col" class="col-total">%</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {% for student in students %}
-                        <tr>
-                            <td>{{ student.rollno }}</td>
-                            <td>{{ student.name }}</td>
+                        {% for row in matrix.rows %}
+                        <tr class="{{ 'low-row' if row.low }}" data-roll="{{ row.rollno }}" data-name="{{ row.name|lower }}" data-pct="{{ row.percentage if row.percentage is not none else 101 }}" data-low="{{ 1 if row.low else 0 }}">
+                            <td class="col-roll num">{{ row.rollno }}</td>
+                            <td class="col-name" title="{{ row.name }}">{{ row.name }}</td>
+                            {% for status in row.statuses[page_first:page_last] %}
+                            {% if status == '-' %}<td><span class="status status-none" title="No class held">–</span></td>
+                            {% else %}<td><span class="status status-{{ status }}" title="{{ 'Present' if status == 'P' else 'Absent' }}">{{ status }}</span></td>{% endif %}
+                            {% endfor %}
+                            <td class="col-total num">{{ row.present }}</td>
+                            <td class="col-total num">{{ row.absent }}</td>
+                            <td class="num">{% if row.percentage is none %}<span class="pct pct-none">–</span>{% else %}<span class="pct {{ 'pct-low' if row.low else 'pct-ok' }}">{{ '%.2f'|format(row.percentage) }}%</span>{% endif %}</td>
                         </tr>
+                        {% endfor %}
+                        <tr class="no-match" id="noMatch" hidden><td colspan="{{ page_last - page_first + 5 }}">No students match your search.</td></tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td class="col-roll"></td>
+                            <td class="col-name">Present per day</td>
+                            {% for n in matrix.daily_present[page_first:page_last] %}
+                            <td class="num">{{ n if n else '–' }}</td>
+                            {% endfor %}
+                            <td class="num">{{ matrix.summary.total_present }}</td>
+                            <td class="num">{{ matrix.summary.total_absent }}</td>
+                            <td class="num">{{ '%.2f'|format(matrix.summary.average) ~ '%' if matrix.summary.average is not none else '–' }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="pager">
+                <span>Showing {{ matrix.dates[page_first].strftime('%d %b') }} – {{ matrix.dates[page_last - 1].strftime('%d %b %Y') }}
+                    ({{ page_last - page_first }} of {{ matrix.dates|length }} days). Totals cover the whole range.</span>
+                {% if pages > 1 %}
+                <nav class="pager-links" aria-label="Date pages">
+                    {% if page > 1 %}<a href="{{ url_for('teacher_dashboard', range=selection.preset, page=page - 1, **range_args) }}#matrix" data-loading>&larr; Earlier</a>{% endif %}
+                    {% for p in range(1, pages + 1) %}
+                        {% if p == page %}<span class="current">{{ p }}</span>
+                        {% else %}<a href="{{ url_for('teacher_dashboard', range=selection.preset, page=p, **range_args) }}#matrix" data-loading>{{ p }}</a>{% endif %}
+                    {% endfor %}
+                    {% if page < pages %}<a href="{{ url_for('teacher_dashboard', range=selection.preset, page=page + 1, **range_args) }}#matrix" data-loading>Later &rarr;</a>{% endif %}
+                </nav>
+                {% endif %}
+            </div>
+
+            <div class="class-summary" aria-label="Class attendance summary">
+                <div><span>Class days</span><strong class="num">{{ matrix.summary.class_days }}</strong></div>
+                <div><span>Total present marks</span><strong class="num">{{ matrix.summary.total_present }}</strong></div>
+                <div><span>Total absent marks</span><strong class="num">{{ matrix.summary.total_absent }}</strong></div>
+                <div><span>Class average</span><strong class="num">{{ '%.2f'|format(matrix.summary.average) ~ '%' if matrix.summary.average is not none else '–' }}</strong></div>
+                <div><span>Below {{ low_threshold|int }}%</span><strong class="num">{{ matrix.summary.low_count }} of {{ matrix.summary.students }}</strong></div>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- Check-in log (exact times) -->
+        <details class="panel" id="log">
+            <summary>
+                <h2><i class="fas fa-clock-rotate-left"></i> Check-in Log <span class="panel-sub">({{ records|length }} records in range)</span></h2>
+                <span class="toolbar-right no-print">
+                    <a href="{{ url_for('teacher_export_attendance', **range_args) }}" class="btn btn-outline"><i class="fas fa-download"></i> Export Log</a>
+                    <a href="{{ url_for('teacher_export_attendance') }}" class="btn btn-ghost"><i class="fas fa-download"></i> Export All</a>
+                    <i class="fas fa-chevron-down chev"></i>
+                </span>
+            </summary>
+            {% if records %}
+            <div class="simple-wrap">
+                <table class="simple">
+                    <thead><tr><th>Roll No</th><th>Name</th><th>Date</th><th>Time</th></tr></thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr><td class="num">{{ record.rollno }}</td><td>{{ record.name }}</td><td class="num">{{ record.date.strftime('%d-%m-%Y') if record.date.strftime is defined else record.date }}</td><td class="num">{{ record.time }}</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
-        </div>
+            {% else %}
+            <div class="alert alert-info"><i class="fas fa-circle-info"></i><span>No check-ins in the selected range.</span></div>
+            {% endif %}
+        </details>
 
-        <!-- Attendance Records -->
-        <div class="table-section">
-            <div class="section-header">
-                <h3><i class="fas fa-clipboard-list"></i> Attendance Records</h3>
-                <div class="action-buttons">
-                    <a href="/teacher_dashboard?filter=today" class="btn btn-primary">
-                        <i class="fas fa-calendar-day"></i> Today
-                    </a>
-                    <a href="/teacher_dashboard" class="btn btn-secondary">
-                        <i class="fas fa-list"></i> All
-                    </a>
-                </div>
+        <!-- Student list -->
+        <details class="panel" id="students">
+            <summary>
+                <h2><i class="fas fa-user-graduate"></i> Student List <span class="panel-sub">({{ students|length }})</span></h2>
+                <span class="toolbar-right no-print">
+                    <a href="{{ url_for('teacher_export_students') }}" class="btn btn-outline"><i class="fas fa-download"></i> Export</a>
+                    <i class="fas fa-chevron-down chev"></i>
+                </span>
+            </summary>
+            {% if students %}
+            <div class="simple-wrap">
+                <table class="simple">
+                    <thead><tr><th>Roll No</th><th>Name</th></tr></thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr><td class="num">{{ student.rollno }}</td><td>{{ student.name }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
-            
-            
-            <table>
-                <thead>
-                    <tr>
-                        <th>Roll No</th>
-                        <th>Name</th>
-                        <th>Date</th>
-                        <th>Time</th>
-                        
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for record in records %}
-                    <tr>
-                        <td>{{ record.rollno }}</td>
-                        <td>{{ record.name }}</td>
-                        <td>{{ record.date }}</td>
-                        <td>{{ record.time }}</td>
-                        
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
+            {% else %}
+            <div class="alert alert-info"><i class="fas fa-circle-info"></i><span>No students are registered in class {{ class_name }}.</span></div>
+            {% endif %}
+        </details>
+    </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        // Toggle student list
-        function toggleStudentList() {
-            const section = document.getElementById('studentListSection');
-            section.style.display = section.style.display === 'none' ? 'block' : 'none';
-            
-            if (section.style.display === 'block') {
-                section.classList.add('fade-in');
-            }
-        }
+    <div class="loading" role="status" aria-live="polite"><div class="loading-box"><i class="fas fa-circle-notch fa-spin"></i> Loading attendance…</div></div>
 
-        // Export functions
-        function exportStudentList() {
-            alert('Exporting student list as CSV...');
-            // Implement actual export logic here
-        }
-
-        function exportAttendance() {
-            alert('Exporting attendance records as CSV...');
-            // Implement actual export logic here
-        }
-
-        // Filter today's records
-        function filterToday() {
-            alert('Filtering today\'s attendance...');
-            // Implement actual filter logic here
-        }
-
-    </script>
+    {% include '_end_class_dialog.html' %}
+    <script src="{{ url_for('static', filename='js/teacher_dashboard.js') }}"></script>
 </body>
 </html>

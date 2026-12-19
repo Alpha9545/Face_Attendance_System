@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} | Face Attendance System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand: #12344d;
+            --primary: #1f5f99;
+            --primary-dark: #174a78;
+            --bg: #f3f5f8;
+            --surface: #ffffff;
+            --border: #e3e8ef;
+            --text: #1d2733;
+            --muted: #667385;
+            --error: #b42318;   --error-bg: #fde3e1;
+            --warning: #b25e09; --warning-bg: #fff1dc;
+            --info: #1f5f99;    --info-bg: #e3eefa;
+            --locked: #475467;  --locked-bg: #eaecf0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.55;
+        }
+
+        header {
+            background: var(--brand);
+            padding: 14px 24px;
+        }
+
+        header a {
+            color: #fff;
+            text-decoration: none;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        main {
+            flex: 1;
+            display: grid;
+            place-items: center;
+            padding: 40px 16px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 560px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 24px rgba(16, 24, 40, .06);
+            padding: 40px 36px 32px;
+            text-align: center;
+        }
+
+        .icon {
+            width: 76px; height: 76px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            display: grid; place-items: center;
+            font-size: 1.9rem;
+        }
+
+        .tone-error .icon   { background: var(--error-bg);   color: var(--error); }
+        .tone-warning .icon { background: var(--warning-bg); color: var(--warning); }
+        .tone-info .icon    { background: var(--info-bg);    color: var(--info); }
+        .tone-locked .icon  { background: var(--locked-bg);  color: var(--locked); }
+
+        .code {
+            display: inline-block;
+            font-size: .78rem;
+            font-weight: 600;
+            color: var(--muted);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 3px 12px;
+            margin-bottom: 12px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.55rem;
+            font-weight: 600;
+            line-height: 1.25;
+            margin-bottom: 10px;
+        }
+
+        .message { color: var(--muted); font-size: 1rem; }
+
+        .details {
+            margin: 20px 0 0;
+            padding: 14px 16px;
+            background: var(--bg);
+            border-radius: 10px;
+            text-align: left;
+            font-size: .92rem;
+            list-style: none;
+        }
+
+        .details li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+        .details span { color: var(--muted); }
+
+        .hint { margin-top: 16px; font-size: .9rem; color: var(--muted); }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 28px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            min-height: 42px;
+            border-radius: 9px;
+            font: inherit;
+            font-weight: 600;
+            font-size: .92rem;
+            text-decoration: none;
+            border: 1px solid transparent;
+            transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+        }
+
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-outline { background: var(--surface); color: var(--text); border-color: #cfd7e2; }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+        footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 18px; }
+
+        @media (max-width: 520px) {
+            .card { padding: 30px 20px 24px; }
+            h1 { font-size: 1.3rem; }
+            .actions { flex-direction: column; }
+            .btn { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <header><a href="/"><i class="fas fa-camera"></i> Face Attendance System</a></header>
+    <main>
+        <section class="card tone-{{ tone }}" role="alert" aria-labelledby="errorTitle">
+            <div class="icon" aria-hidden="true"><i class="fas {{ icon }}"></i></div>
+            <span class="code">Error {{ status }}</span>
+            <h1 id="errorTitle">{{ title }}</h1>
+            <p class="message">{{ message }}</p>
+            {% if details %}
+            <ul class="details">
+                {% for label, value in details %}<li><span>{{ label }}</span><strong>{{ value }}</strong></li>{% endfor %}
+            </ul>
+            {% endif %}
+            {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
+            <div class="actions">
+                {% for action in actions %}
+                <a class="btn {{ 'btn-primary' if loop.first else 'btn-outline' }}" href="{{ action.url }}"><i class="fas {{ action.icon }}"></i> {{ action.label }}</a>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+    <footer>Face Attendance System</footer>
+</body>
+</html>

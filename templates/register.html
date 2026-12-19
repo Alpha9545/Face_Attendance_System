@@ -212,6 +212,14 @@
         }
 
         /* Alert Messages */
+        .field-error {
+            color: #b42318;
+            font-size: .85rem;
+            margin-top: 6px;
+        }
+
+        .form-control.is-invalid { border-color: #b42318; }
+
         .alert {
             padding: 0.75rem 1rem;
             border-radius: var(--border-radius);
@@ -268,6 +276,30 @@
         .fade-in {
             animation: fadeIn 0.5s ease-out forwards;
         }
+
+        .camera-panel {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .camera-panel video {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            background: #1f2a36;
+            border-radius: 8px;
+            transform: scaleX(-1); /* mirror, like looking in a mirror */
+        }
+
+        .camera-status {
+            margin: 10px 0 0;
+            font-weight: 500;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
     </style>
 </head>
 <body>
@@ -290,61 +322,67 @@
             <p>Register new students for face recognition attendance</p>
         </div>
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ category }} fade-in">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+        {% include '_notifications.html' %}
+       
 
         <form method="POST" enctype="multipart/form-data" id="registrationForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-group">
                 <label for="rollno"><i class="fas fa-id-card"></i> Roll Number</label>
-                <input type="text" id="rollno" name="rollno" class="form-control" placeholder="Enter student roll number" required>
+                <input type="text" id="rollno" name="rollno" class="form-control{{ " is-invalid" if field_errors.rollno }}" value="{{ form.rollno or '' }}"{% if field_errors.rollno %} aria-invalid="true" aria-describedby="rollno-error"{% endif %} placeholder="Enter student roll number" required pattern="[1-9][0-9]{0,8}" maxlength="9" title="Digits only (up to 9), not starting with 0">
+                <p class="field-error" id="rollno-error"{% if not field_errors.rollno %} hidden{% endif %}>{{ field_errors.rollno or '' }}</p>
             </div>
 
             <div class="form-group">
                 <label for="student_id"><i class="fas fa-id-badge"></i> Student ID</label>
-                <input type="text" id="student_id" name="student_id" class="form-control" placeholder="Enter student ID" required>
+                <input type="text" id="student_id" name="student_id" class="form-control{{ " is-invalid" if field_errors.student_id }}" value="{{ form.student_id or '' }}"{% if field_errors.student_id %} aria-invalid="true" aria-describedby="student_id-error"{% endif %} placeholder="Enter student ID" required pattern="[A-Za-z0-9]{4,10}" title="Alphanumeric ID, 4–10 characters allowed">
+                <p class="field-error" id="student_id-error"{% if not field_errors.student_id %} hidden{% endif %}>{{ field_errors.student_id or '' }}</p>
             </div>
 
             <div class="form-group">
                 <label for="name"><i class="fas fa-user"></i> Full Name</label>
-                <input type="text" id="name" name="name" class="form-control" placeholder="Enter student full name" required>
+                <input type="text" id="name" name="name" class="form-control{{ " is-invalid" if field_errors.name }}" value="{{ form.name or '' }}"{% if field_errors.name %} aria-invalid="true" aria-describedby="name-error"{% endif %} placeholder="Enter student full name" required pattern="[A-Za-z ]{2,50}" title="Name can only contain letters and spaces">
+                <p class="field-error" id="name-error"{% if not field_errors.name %} hidden{% endif %}>{{ field_errors.name or '' }}</p>
             </div>
 
 
             <div class="form-group">
                 <label for="class_name"><i class="fas fa-users"></i> Class</label>
-                <select id="class_name" name="class_name" class="form-control" required>
-                    <option value="" disabled selected>Select class</option>
-                    <option value="FY">First Year (FY)</option>
-                    <option value="SY">Second Year (SY)</option>
-                    <option value="TY">Third Year (TY)</option>
+                <select id="class_name" name="class_name" class="form-control{{ ' is-invalid' if field_errors.class_name }}" required{% if field_errors.class_name %} aria-invalid="true" aria-describedby="class_name-error"{% endif %}>
+                    <option value="" disabled{{ ' selected' if not form.class_name }}>Select class</option>
+                    {% for value, label in [('FY', 'First Year (FY)'), ('SY', 'Second Year (SY)'), ('TY', 'Third Year (TY)')] %}
+                    <option value="{{ value }}"{{ ' selected' if form.class_name == value }}>{{ label }}</option>
+                    {% endfor %}
                 </select>
+                <p class="field-error" id="class_name-error"{% if not field_errors.class_name %} hidden{% endif %}>{{ field_errors.class_name or '' }}</p>
             </div>
 
             <div class="form-group">
                 <label for="password"><i class="fas fa-lock"></i> Password</label>
                 <div class="password-wrapper">
-                    <input type="password" id="password" name="password" class="form-control" placeholder="Create password" required ><!--minlength="8"-->
+                    <input type="password" id="password" name="password" class="form-control{{ ' is-invalid' if field_errors.password }}" placeholder="Create password" required minlength="8" maxlength="128"{% if field_errors.password %} aria-invalid="true" aria-describedby="password-error"{% endif %}>
                     <i class="far fa-eye password-toggle" id="togglePassword"></i>
                 </div>
-                <small class="text-muted">Minimum 8 characters</small>
+                <p class="field-error" id="password-error"{% if not field_errors.password %} hidden{% endif %}>{{ field_errors.password or '' }}</p>
+                
             </div>
 
             <div class="form-group">
                 <label for="confirm_password"><i class="fas fa-lock"></i> Confirm Password</label>
-                <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Confirm password" required>
+                <input type="password" id="confirm_password" name="confirm_password" class="form-control{{ ' is-invalid' if field_errors.confirm_password }}" placeholder="Confirm password" required{% if field_errors.confirm_password %} aria-invalid="true" aria-describedby="confirm_password-error"{% endif %}>
+                <p class="field-error" id="confirm_password-error"{% if not field_errors.confirm_password %} hidden{% endif %}>{{ field_errors.confirm_password or '' }}</p>
             </div>
 
             
 
-            <button type="submit" class="btn">
-                <input type="submit" value="Capture Photo">
+            <div class="camera-panel" id="cameraPanel" hidden>
+                <video id="camera" autoplay playsinline muted></video>
+                <p class="camera-status" id="cameraStatus" role="status" aria-live="polite"></p>
+            </div>
+            <input type="file" name="frames" id="frames" multiple accept="image/jpeg" hidden>
+
+            <button type="submit" class="btn" id="registerButton">
+                <i class="fas fa-camera"></i> Capture Face &amp; Register
             </button>
         </form>
     </div>
@@ -353,11 +391,15 @@
         <p>© 2023 Face Recognition Attendance System. All rights reserved.</p>
     </div>
 
+    <script src="{{ url_for('static', filename='js/face_capture.js') }}"></script>
     <script>
         // Password toggle visibility
         const togglePassword = document.querySelector('#togglePassword');
         const password = document.querySelector('#password');
         const confirmPassword = document.querySelector('#confirm_password');
+        const rollnoInput = document.getElementById('rollno');
+        const studentIdInput = document.getElementById('student_id');
+        const nameInput = document.getElementById('name');
 
         togglePassword.addEventListener('click', function() {
             const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
@@ -366,33 +408,87 @@
             this.classList.toggle('fa-eye-slash');
         });
 
-        // Form validation
+        // Form validation, then capture face images in the browser and submit them with the form
+        const FRAME_COUNT = {{ frame_count }};
         const form = document.getElementById('registrationForm');
-        form.addEventListener('submit', function(e) {
-            // Check if passwords match
-            if (password.value !== confirmPassword.value) {
-                e.preventDefault();
-                alert('Passwords do not match!');
-                confirmPassword.focus();
-            }
+        const registerButton = document.getElementById('registerButton');
+        const cameraPanel = document.getElementById('cameraPanel');
+        const video = document.getElementById('camera');
+        const cameraStatus = document.getElementById('cameraStatus');
+        let busy = false;
 
-            // Check if face was captured
-            const faceData = document.getElementById('face_data').value;
-            if (!faceData) {
-                e.preventDefault();
-                alert('Please capture your face before submitting!');
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (busy) return;  // no double submissions while capturing
+
+            // Check if passwords match (shown under the field; the server checks again)
+            const confirmError = document.getElementById('confirm_password-error');
+            if (password.value !== confirmPassword.value) {
+                confirmError.textContent = 'Passwords do not match!';
+                confirmError.hidden = false;
+                confirmPassword.classList.add('is-invalid');
+                confirmPassword.focus();
+                return;
+            }
+            if (!password.value.trim()) {
+                const passwordError = document.getElementById('password-error');
+                passwordError.textContent = 'Password cannot be only spaces.';
+                passwordError.hidden = false;
+                password.focus();
+                return;
+            }
+            if (!form.reportValidity()) return;
+
+            busy = true;
+            registerButton.disabled = true;
+            cameraPanel.hidden = false;
+            let stream = null;
+            try {
+                cameraStatus.textContent = 'Starting camera…';
+                stream = await FaceCapture.start(video);
+                cameraStatus.textContent = 'Look at the camera. Only you should be in view.';
+                await new Promise(r => setTimeout(r, 1200));
+                const frames = await FaceCapture.captureFrames(video, FRAME_COUNT, 200, (i, n) => {
+                    cameraStatus.textContent = `Capturing ${i}/${n} — move your head slightly`;
+                });
+                FaceCapture.attach(document.getElementById('frames'), frames);
+                FaceCapture.stop(stream, video);
+                cameraStatus.textContent = 'Saving your registration…';
+                form.submit();  // native submit: does not re-trigger this handler
+            } catch (err) {
+                FaceCapture.stop(stream, video);
+                cameraStatus.textContent = FaceCapture.explain(err);
+                registerButton.disabled = false;
+                busy = false;
             }
         });
 
-       
+       //roll no validation
+       rollnoInput.addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '');
+        });
+
+        //students idd vaidation
+        studentIdInput.addEventListener('input', function() {
+            this.value = this.value.replace(/[^A-Za-z0-9]/g, '');
+        });
+
+        //studena name validation
+        nameInput.addEventListener('input', function() {
+            this.value = this.value.replace(/[^A-Za-z ]/g, '');
+        });
 
 
-        // Clear error when user starts typing
+        // Clear a field's error when the user changes it
         document.querySelectorAll('.form-control').forEach(input => {
-            input.addEventListener('input', () => {
-                const alert = document.querySelector('.alert');
-                if (alert) alert.style.display = 'none';
-            });
+            const clear = () => {
+                input.classList.remove('is-invalid');
+                input.removeAttribute('aria-invalid');
+                const error = document.getElementById(input.id + '-error');
+                if (error) error.hidden = true;
+            };
+            input.addEventListener('input', clear);
+            input.addEventListener('change', clear);
         });
     </script>
 </body>

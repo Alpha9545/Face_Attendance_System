@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mark Attendance - Face Attendance System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='nav.css') }}">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            background-color: #f4f7f9;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 40px auto;
+            padding: 30px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h2 {
+            margin: 0 0 8px;
+        }
+
+        .subtitle {
+            color: #6b7c8d;
+            margin: 0 0 20px;
+        }
+
+        .session-info {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px 18px;
+            background: #eef6f0;
+            border: 1px solid #cfe8d6;
+            color: #1e5631;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .session-info .live {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+
+        .session-info .live::before {
+            content: "";
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #157a3a;
+        }
+
+        .class-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px;
+            margin: 10px 0 6px;
+        }
+
+        .class-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 22px 12px;
+            border: 1px solid #dde3ea;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #2c3e50;
+            font-weight: 600;
+            transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+        }
+
+        .class-card i { font-size: 1.6rem; color: #1f5f99; }
+        .class-card small { font-weight: 400; color: #6b7c8d; }
+        .class-card:hover, .class-card:focus-visible { border-color: #1f5f99; box-shadow: 0 4px 14px rgba(31, 95, 153, .15); transform: translateY(-2px); outline: none; }
+
+        .camera {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #1f2a36;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .camera video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1); /* mirror, like looking in a mirror */
+        }
+
+        .camera .placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #c7d0d9;
+            font-size: 15px;
+            padding: 20px;
+        }
+
+        .camera-error {
+            border: 1px solid #f5c2bd;
+            background: #fff7f6;
+            border-radius: 10px;
+            padding: 24px 20px;
+        }
+
+        .camera-error i { font-size: 2rem; color: #b42318; }
+        .camera-error h3 { margin: 10px 0 6px; }
+        .camera-error p { margin: 0 0 14px; color: #6b7c8d; }
+
+        .status {
+            min-height: 24px;
+            margin: 16px 0;
+            font-weight: 500;
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .alert-danger {
+            background: #fdecea;
+            color: #a12a1e;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .alert-warning {
+            background: #fff6e0;
+            color: #7a5200;
+            border-left: 4px solid #f39c12;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: #2c3e50;
+            color: #fff;
+            border: none;
+            padding: 12px 26px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: #1abc9c;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .links {
+            margin-top: 16px;
+            font-size: 14px;
+        }
+
+        .links a {
+            color: #2c3e50;
+        }
+
+        @media (max-width: 600px) {
+            .container { margin: 16px; padding: 20px 16px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <h2><a href="/"><i class="fas fa-camera"></i> Face Attendance System</a></h2>
+        </div>
+        <div class="nav-links">
+            <a href="/register"><i class="fas fa-user-plus"></i> Register</a>
+            <a href="/student"><i class="fas fa-user-graduate"></i> Student</a>
+            <a href="/teacher"><i class="fas fa-chalkboard-teacher"></i> Teacher</a>
+            <a href="/admin"><i class="fas fa-user-shield"></i> Admin</a>
+        </div>
+    </nav>
+
+    <div class="container">
+    {% if step == 'choose' %}
+        <h2><i class="fas fa-users"></i> Choose Your Class</h2>
+        <p class="subtitle">Attendance opens only while your teacher has started the class.</p>
+        <div class="class-grid">
+            {% for c in classes %}
+            <a class="class-card" href="{{ url_for('make_attendance', class_name=c) }}">
+                <i class="fas fa-chalkboard-user"></i> {{ c }}
+                <small>{{ {'FY': 'First Year', 'SY': 'Second Year', 'TY': 'Third Year'}.get(c, '') }}</small>
+            </a>
+            {% endfor %}
+        </div>
+        <div class="links"><a href="/">Back to home</a></div>
+    {% else %}
+        <h2><i class="fas fa-camera"></i> Mark Your Attendance</h2>
+        <p class="subtitle">Look straight at the camera. Make sure you are alone in the picture and your face is well lit.</p>
+
+        <div class="session-info">
+            <span class="live">Class active</span>
+            <span>Class: <strong>{{ class_session.class_name }}</strong></span>
+            {% if class_session.teacher_name %}<span>Teacher: <strong>{{ class_session.teacher_name }}</strong></span>{% endif %}
+            <span>Started: <strong>{{ class_session.started_at.strftime('%H:%M') }}</strong></span>
+        </div>
+
+        {% if message %}
+        <div class="alert alert-{{ message_type or 'danger' }}">
+            {{ message }}
+            {% if show_register %}<br><a href="{{ url_for('register') }}">New student? Register here.</a>{% endif %}
+        </div>
+        {% endif %}
+
+        <div class="camera" id="cameraBox">
+            <video id="camera" autoplay playsinline muted></video>
+            <div class="placeholder" id="placeholder">Starting camera…</div>
+        </div>
+
+        <div class="camera-error" id="cameraError" role="alert" hidden>
+            <i class="fas fa-video-slash" aria-hidden="true"></i>
+            <h3>Camera Not Available</h3>
+            <p id="cameraErrorText">The camera could not be started.</p>
+            <a class="btn" href="{{ url_for('make_attendance', class_name=class_session.class_name) }}"><i class="fas fa-rotate-right"></i> Try Again</a>
+        </div>
+
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+
+        <form method="POST" enctype="multipart/form-data" id="attendanceForm" action="{{ url_for('make_attendance') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="class_name" value="{{ class_session.class_name }}">
+            <input type="hidden" name="session_id" value="{{ class_session.id }}">
+            <input type="file" name="frames" id="frames" multiple accept="image/jpeg" hidden>
+            <button type="submit" class="btn" id="markButton" disabled>
+                <i class="fas fa-user-check"></i> Mark Attendance
+            </button>
+        </form>
+
+        <div class="links"><a href="{{ url_for('make_attendance') }}">Choose another class</a> · <a href="/">Back to home</a></div>
+    {% endif %}
+    </div>
+
+    {% if step != 'choose' %}
+    <script src="{{ url_for('static', filename='js/face_capture.js') }}"></script>
+    <script>
+        const FRAME_COUNT = {{ frame_count }};
+        const video = document.getElementById('camera');
+        const placeholder = document.getElementById('placeholder');
+        const statusEl = document.getElementById('status');
+        const form = document.getElementById('attendanceForm');
+        const button = document.getElementById('markButton');
+        let stream = null;
+
+        async function startCamera() {
+            try {
+                stream = await FaceCapture.start(video);
+                placeholder.hidden = true;
+                button.disabled = false;
+                statusEl.textContent = 'Camera ready. Press "Mark Attendance" when you are in view.';
+            } catch (err) {
+                // Camera Not Available: explain why and offer a retry instead of a dead button
+                document.getElementById('cameraBox').hidden = true;
+                document.getElementById('cameraErrorText').textContent = FaceCapture.explain(err);
+                document.getElementById('cameraError').hidden = false;
+                button.hidden = true;
+                statusEl.textContent = '';
+            }
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!stream) return;
+            button.disabled = true;
+            const frames = await FaceCapture.captureFrames(video, FRAME_COUNT, 250, (i, n) => {
+                statusEl.textContent = `Hold still… ${i}/${n}`;
+            });
+            FaceCapture.attach(document.getElementById('frames'), frames);
+            FaceCapture.stop(stream, video);
+            statusEl.textContent = 'Recognising…';
+            form.submit();  // native submit: does not re-trigger this handler
+        });
+
+        window.addEventListener('pagehide', () => FaceCapture.stop(stream, video));
+        startCamera();
+    </script>
+    {% endif %}
+</body>
+</html>

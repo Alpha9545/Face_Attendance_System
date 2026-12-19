@@ -66,6 +66,20 @@
             color: #777;
             font-size: 14px;
         }
+            .login-error {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fde3e1;
+            color: #8a1c13;
+            border-left: 4px solid #b42318;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+            font-size: .92rem;
+            text-align: left;
+        }
+        .login-error[hidden] { display: none; }
     </style>
 </head>
 <body>
@@ -86,8 +100,12 @@
     <div class="container">
         <h2>🎓 Student Login</h2>
         <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if error %}
+            <div class="login-error" role="alert" id="loginError"><i class="fas fa-circle-exclamation"></i> {{ error }}</div>
+            {% endif %}
             <label for="rollno">Roll No</label>
-            <input type="text" name="rollno" id="rollno" placeholder="Enter your Roll No" required>
+            <input type="text" name="rollno" id="rollno" placeholder="Enter your Roll No" value="{{ account or '' }}" inputmode="numeric" pattern="[1-9][0-9]{0,8}" maxlength="9" title="Digits only (up to 9), not starting with 0" required>
 
             <label for="password">Password</label>
             <input type="password" name="password" id="password" placeholder="Enter your password" required>
@@ -99,5 +117,14 @@
             Your attendance will be shown after successful login.
         </div>
     </div>
+    <script>
+        // Hide the login error as soon as the user edits the form (the server checks again)
+        document.querySelectorAll('form input').forEach(function (input) {
+            input.addEventListener('input', function () {
+                var box = document.getElementById('loginError');
+                if (box) { box.hidden = true; }
+            });
+        });
+    </script>
 </body>
 </html>

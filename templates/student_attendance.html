@@ -205,6 +205,18 @@
             box-shadow: var(--box-shadow);
         }
 
+        .profile-initials {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: var(--accent-color);
+            color: #fff;
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
         .profile-info h3 {
             font-size: 1.5rem;
             margin-bottom: 0.5rem;
@@ -285,7 +297,10 @@
 
     <div class="container">
         <div class="profile-section fade-in">
-            <img src="https://ui-avatars.com/api/?name={{ name }}&background=random&size=100" alt="Profile Picture" class="profile-pic">
+            {# Initials drawn locally: the student's name is not sent to a third-party avatar service #}
+            <div class="profile-pic profile-initials" aria-hidden="true">
+                {%- for part in name.split()[:2] %}{{ part[0]|upper }}{% endfor -%}
+            </div>
             <div class="profile-info">
                 <h3>{{ name }}</h3>
                 <p class="student-id">ID: {{ student_id }}</p>
@@ -297,18 +312,18 @@
         <div class="stats-cards">
             <div class="stat-card fade-in delay-1">
                 <i class="fas fa-calendar-check"></i>
-                <h3>Total Attendance</h3>
-                <p>{{ records|length }}</p>
+                <h3>Days Present</h3>
+                <p>{{ present_days }}</p>
             </div>
             <div class="stat-card fade-in delay-2">
                 <i class="fas fa-percentage"></i>
                 <h3>Attendance Rate</h3>
-                <p>{{ ((records|length / 30) * 100)|round(1) }}%</p>
+                <p title="Present on {{ present_days }} of {{ class_days }} days your class took attendance">{{ attendance_rate }}%</p>
             </div>
             <div class="stat-card fade-in delay-3">
                 <i class="fas fa-clock"></i>
                 <h3>Last Attendance</h3>
-                <p>{{ records[-1].date if records else 'N/A' }}</p>
+                <p>{{ records[0].date if records else 'N/A' }}</p>
             </div>
         </div>
 
@@ -342,65 +357,12 @@
         
 
         <div class="footer fade-in">
-            <p>© 2023 Face Recognition Attendance System. All rights reserved.</p>
+            <p>© 2026 Face Recognition Attendance System. All rights reserved.</p>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // Export button functionality
-            document.getElementById('exportBtn').addEventListener('click', function() {
-                // In a real application, this would generate and download a CSV file
-                alert('Exporting attendance data as CSV...');
-                // You would implement actual CSV export logic here
-            });
-
-            // Sample attendance data for the chart
-            const attendanceData = {
-                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                datasets: [{
-                    label: 'Attendance Rate',
-                    data: [85, 79, 90, 81, 76, 88],
-                    backgroundColor: 'rgba(67, 97, 238, 0.2)',
-                    borderColor: 'rgba(67, 97, 238, 1)',
-                    borderWidth: 2,
-                    tension: 0.4,
-                    fill: true
-                }]
-            };
-
-            // Create attendance chart
-            const ctx = document.getElementById('attendanceChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'line',
-                data: attendanceData,
-                options: {
-                    responsive: true,
-                    plugins: {
-                        legend: {
-                            position: 'top',
-                        },
-                        tooltip: {
-                            mode: 'index',
-                            intersect: false,
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: false,
-                            min: 50,
-                            max: 100,
-                            ticks: {
-                                callback: function(value) {
-                                    return value + '%';
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-
             // Add animation to table rows
             const tableRows = document.querySelectorAll('tbody tr');
             tableRows.forEach((row, index) => {

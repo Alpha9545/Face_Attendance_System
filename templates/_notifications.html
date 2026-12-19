@@ -1,0 +1,18 @@
+{# Toast notifications for flashed messages. Include once per page:
+   {% include '_notifications.html' %}
+   Categories: success, info, warning, danger/error. Success and info disappear on their
+   own; warnings and errors stay until dismissed. #}
+{% with messages = get_flashed_messages(with_categories=true) %}
+<div class="toast-stack" id="toastStack" aria-live="polite">
+    {% for category, message in messages %}
+    {% set kind = {'danger': 'error', 'error': 'error', 'success': 'success', 'warning': 'warning'}.get(category, 'info') %}
+    <div class="toast toast-{{ kind }}" role="{{ 'alert' if kind in ('error', 'warning') else 'status' }}" data-autohide="{{ 1 if kind in ('success', 'info') else 0 }}">
+        <i class="fas {{ {'success': 'fa-circle-check', 'error': 'fa-circle-exclamation', 'warning': 'fa-triangle-exclamation'}.get(kind, 'fa-circle-info') }}" aria-hidden="true"></i>
+        <div class="toast-text">{{ message }}</div>
+        <button type="button" class="toast-close" aria-label="Dismiss notification">&times;</button>
+    </div>
+    {% endfor %}
+</div>
+{% endwith %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+<script src="{{ url_for('static', filename='js/notifications.js') }}"></script>

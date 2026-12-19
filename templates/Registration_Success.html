@@ -162,6 +162,12 @@
         </div>
         
         <p>Your face data has been successfully captured and stored in our system.</p>
+        {% if training_ok is defined and not training_ok %}
+        <p style="color: #b26a00; font-weight: 600;">
+            Note: the face recognition model could not be updated yet, so attendance for this
+            student will work after the administrator retrains it (python train_model.py).
+        </p>
+        {% endif %}
         
         <div class="actions">
             <a href="/" class="btn">

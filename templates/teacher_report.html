@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Report {{ class_name }} | Face Attendance System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --text: #1d2733;
+            --muted: #5f6b7a;
+            --border: #cfd7e2;
+            --present: #157a3a;
+            --present-bg: #dcf2e3;
+            --absent: #b42318;
+            --absent-bg: #fde3e1;
+            --none: #7a8594;
+            --none-bg: #eef1f4;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', system-ui, sans-serif; color: var(--text); background: #fff; padding: 24px; font-size: 13px; }
+        .num { font-variant-numeric: tabular-nums; }
+
+        .actions { display: flex; gap: 10px; margin-bottom: 20px; }
+        .actions button, .actions a {
+            font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+            border: 1px solid var(--border); background: #fff; color: var(--text); text-decoration: none;
+        }
+        .actions button { background: #1f5f99; border-color: #1f5f99; color: #fff; }
+
+        header { border-bottom: 2px solid var(--text); padding-bottom: 12px; margin-bottom: 16px; }
+        h1 { font-size: 1.4rem; }
+        .meta { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 6px; color: var(--muted); }
+        .meta strong { color: var(--text); }
+
+        .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 18px; }
+        .summary div { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
+        .summary span { display: block; color: var(--muted); font-size: .8rem; }
+        .summary strong { font-size: 1.1rem; }
+
+        .block { margin-bottom: 22px; break-inside: avoid; }
+        .block h2 { font-size: .95rem; margin-bottom: 6px; }
+        .wrap { overflow-x: auto; }
+        table { border-collapse: collapse; width: 100%; font-size: .78rem; }
+        th, td { border: 1px solid var(--border); padding: 4px 5px; text-align: center; white-space: nowrap; }
+        th { background: #eef2f7; font-weight: 600; }
+        th small { display: block; font-weight: 400; color: var(--muted); }
+        td.name, th.name { text-align: left; }
+        tbody tr:nth-child(even) td { background: #f8fafc; }
+        td.P { background: var(--present-bg) !important; color: var(--present); font-weight: 700; }
+        td.A { background: var(--absent-bg) !important; color: var(--absent); font-weight: 700; }
+        td.none { background: var(--none-bg) !important; color: var(--none); }
+        td.low { color: var(--absent); font-weight: 700; }
+        tfoot td { background: #eef2f7; font-weight: 600; }
+
+        .legend { color: var(--muted); font-size: .8rem; margin-top: 4px; }
+        .empty { padding: 30px; text-align: center; color: var(--muted); border: 1px dashed var(--border); border-radius: 8px; }
+        footer { margin-top: 24px; color: var(--muted); font-size: .78rem; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+        @media (max-width: 640px) { body { padding: 16px; } }
+
+        @media print {
+            @page { size: landscape; margin: 10mm; }
+            body { padding: 0; font-size: 10px; }
+            .actions { display: none; }
+            .wrap { overflow: visible; }
+            .block + .block { break-before: page; }
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+    <div class="actions">
+        <button type="button" id="printReport">Print report</button>
+        <a href="{{ url_for('teacher_dashboard', start=selection.start.isoformat(), end=selection.end.isoformat()) }}">Back to dashboard</a>
+    </div>
+
+    <header>
+        <h1>Attendance Report: Class {{ class_name }}</h1>
+        <div class="meta">
+            <span>Date range: <strong>{{ selection.start.strftime('%d-%m-%Y') }} to {{ selection.end.strftime('%d-%m-%Y') }}</strong></span>
+            <span>Teacher: <strong>{{ username }}</strong></span>
+            <span>Generated: <strong>{{ generated.strftime('%d-%m-%Y %H:%M') }}</strong></span>
+        </div>
+    </header>
+
+    <section class="summary">
+        <div><span>Students</span><strong class="num">{{ matrix.summary.students }}</strong></div>
+        <div><span>Class days</span><strong class="num">{{ matrix.summary.class_days }}</strong></div>
+        <div><span>Total present</span><strong class="num">{{ matrix.summary.total_present }}</strong></div>
+        <div><span>Total absent</span><strong class="num">{{ matrix.summary.total_absent }}</strong></div>
+        <div><span>Class average</span><strong class="num">{{ '%.2f'|format(matrix.summary.average) ~ '%' if matrix.summary.average is not none else '–' }}</strong></div>
+        <div><span>Below {{ low_threshold|int }}%</span><strong class="num">{{ matrix.summary.low_count }}</strong></div>
+    </section>
+
+    {% if not matrix.rows %}
+    <p class="empty">No students are registered in class {{ class_name }}.</p>
+    {% elif not matrix.summary.class_days %}
+    <p class="empty">No attendance was recorded for class {{ class_name }} in this period.</p>
+    {% else %}
+    {% for first, last in blocks %}
+    <section class="block">
+        <h2>{{ matrix.dates[first].strftime('%d %b %Y') }} – {{ matrix.dates[last - 1].strftime('%d %b %Y') }}{% if blocks|length > 1 %} (part {{ loop.index }} of {{ blocks|length }}){% endif %}</h2>
+        <div class="wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th class="name">Student Name</th>
+                        {% for d in matrix.dates[first:last] %}<th>{{ d.strftime('%d') }}<small>{{ d.strftime('%a')[:2] }}</small></th>{% endfor %}
+                        <th>Present</th><th>Absent</th><th>%</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in matrix.rows %}
+                    <tr>
+                        <td class="num">{{ row.rollno }}</td>
+                        <td class="name">{{ row.name }}</td>
+                        {% for status in row.statuses[first:last] %}
+                        {% if status == '-' %}<td class="none">–</td>{% else %}<td class="{{ status }}">{{ status }}</td>{% endif %}
+                        {% endfor %}
+                        <td class="num">{{ row.present }}</td>
+                        <td class="num">{{ row.absent }}</td>
+                        <td class="num{{ ' low' if row.low }}">{{ '%.2f'|format(row.percentage) ~ '%' if row.percentage is not none else '–' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="legend">P = Present · A = Absent · – = No class held. Present, Absent and % cover the whole date range.</p>
+    </section>
+    {% endfor %}
+    {% endif %}
+
+    <footer>
+        <span>Face Attendance System</span>
+        <span>Signature: ______________________</span>
+    </footer>
+
+    <script>
+        document.getElementById('printReport').addEventListener('click', function () { window.print(); });
+    </script>
+</body>
+</html>

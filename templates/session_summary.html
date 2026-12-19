@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Summary | Face Attendance System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand: #12344d;
+            --primary: #1f5f99;
+            --bg: #f3f5f8;
+            --surface: #ffffff;
+            --surface-alt: #f8fafc;
+            --border: #e3e8ef;
+            --text: #1d2733;
+            --muted: #667385;
+            --present: #157a3a; --present-bg: #dcf2e3;
+            --absent: #b42318;  --absent-bg: #fde3e1;
+            --none-bg: #eef1f4;
+            --radius: 12px;
+            --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 2px 8px rgba(16, 24, 40, .05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+        h1, h2 { font-family: 'Poppins', 'Inter', sans-serif; font-weight: 600; line-height: 1.25; }
+        .num { font-variant-numeric: tabular-nums; }
+
+        header { background: var(--brand); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        header a { color: #fff; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        header .brand { font-family: 'Poppins', sans-serif; }
+
+        main { max-width: 1100px; margin: 0 auto; padding: 28px 24px 48px; }
+
+        .title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+        .title-row h1 { font-size: 1.5rem; }
+        .title-row p { color: var(--muted); margin-top: 4px; }
+
+        .status { display: inline-flex; align-items: center; gap: 7px; font-size: .8rem; font-weight: 700; letter-spacing: .03em; padding: 5px 12px; border-radius: 999px; }
+        .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+        .status-ACTIVE { background: var(--present-bg); color: var(--present); }
+        .status-ENDED { background: var(--none-bg); color: #475467; }
+
+        .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 22px; margin-bottom: 20px; }
+        .panel h2 { font-size: 1.05rem; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+        .panel h2 i { color: var(--primary); }
+
+        .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+        .facts div { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; }
+        .facts span { display: block; color: var(--muted); font-size: .8rem; }
+        .facts strong { font-size: 1.1rem; }
+        .facts .good strong { color: var(--present); }
+        .facts .bad strong { color: var(--absent); }
+
+        .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+        th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: #eef2f7; font-weight: 600; color: #3c4a5c; }
+        tbody tr:nth-child(even) td { background: var(--surface-alt); }
+        .empty { color: var(--muted); padding: 12px 0; }
+
+        .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 600; font-size: .9rem; border-radius: 8px; padding: 9px 15px; min-height: 40px; border: 1px solid transparent; cursor: pointer; text-decoration: none; }
+        .btn-outline { background: var(--surface); color: var(--text); border-color: #cfd7e2; }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-end { background: var(--absent); color: #fff; }
+        .btn-end:hover { background: #912018; }
+
+        @media (max-width: 760px) { .lists { grid-template-columns: 1fr; } main { padding: 20px 16px 40px; } }
+        @media print { header, .actions, .toast-stack { display: none !important; } body { background: #fff; } .panel { box-shadow: none; } }
+    </style>
+</head>
+<body>
+    {% include '_notifications.html' %}
+    <header>
+        <a class="brand" href="{{ url_for('teacher_dashboard') }}"><i class="fas fa-camera"></i> Face Attendance</a>
+        <a href="{{ url_for('teacher_dashboard') }}"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+    </header>
+    <main>
+        <div class="title-row">
+            <div>
+                <h1>Session Summary: Class {{ class_session.class_name }}</h1>
+                <p>{{ class_session.started_at.strftime('%A, %d %B %Y') }} · Teacher {{ class_session.teacher_name or '—' }}</p>
+            </div>
+            <span class="status status-{{ class_session.status }}">{{ class_session.status }}</span>
+        </div>
+
+        <section class="panel" aria-label="Session details">
+            <h2><i class="fas fa-clock"></i> Session</h2>
+            <div class="facts">
+                <div><span>Class</span><strong>{{ class_session.class_name }}</strong></div>
+                <div><span>Start time</span><strong class="num">{{ class_session.started_at.strftime('%d-%m-%Y %H:%M:%S') }}</strong></div>
+                <div><span>End time</span><strong class="num">{{ class_session.ended_at.strftime('%d-%m-%Y %H:%M:%S') if class_session.ended_at else 'In progress' }}</strong></div>
+                <div><span>{{ 'Total duration' if class_session.ended_at else 'Duration so far' }}</span>
+                    <strong class="num"{% if not class_session.ended_at %} data-started="{{ class_session.started_at.isoformat() }}" data-server-now="{{ now.isoformat() }}"{% endif %}>{{ summary.duration_seconds|duration }}</strong></div>
+            </div>
+        </section>
+
+        <section class="panel" aria-label="Attendance statistics">
+            <h2><i class="fas fa-chart-pie"></i> Attendance</h2>
+            <div class="facts">
+                <div><span>Total students</span><strong class="num" data-stat="total">{{ summary.total }}</strong></div>
+                <div class="good"><span>Present</span><strong class="num" data-stat="present">{{ summary.present }}</strong></div>
+                <div class="bad"><span>Absent</span><strong class="num" data-stat="absent">{{ summary.absent }}</strong></div>
+                <div><span>Attendance</span><strong class="num" data-stat="percentage">{{ '%.2f'|format(summary.percentage) ~ '%' if summary.percentage is not none else '–' }}</strong></div>
+            </div>
+            {% if class_session.status == 'ENDED' %}
+            <p style="margin-top:14px;color:var(--muted)"><i class="fas fa-lock"></i> Attendance is locked: this session ended{% if class_session.ended_by %} ({{ class_session.ended_by.split(':', 1)[0] }}){% endif %}. Records are kept.</p>
+            {% endif %}
+        </section>
+
+        <div class="lists">
+            <section class="panel" aria-label="Present students">
+                <h2><i class="fas fa-user-check"></i> Present ({{ summary.present }})</h2>
+                {% if summary.present_students %}
+                <table><thead><tr><th>Roll No</th><th>Name</th><th>Time</th></tr></thead><tbody>
+                    {% for s in summary.present_students %}<tr><td class="num">{{ s.rollno }}</td><td>{{ s.name }}</td><td class="num">{{ s.time }}</td></tr>{% endfor %}
+                </tbody></table>
+                {% else %}<p class="empty">Nobody has marked attendance in this session{{ ' yet' if class_session.status == 'ACTIVE' }}.</p>{% endif %}
+            </section>
+            <section class="panel" aria-label="Absent students">
+                <h2><i class="fas fa-user-xmark"></i> {{ 'Absent' if class_session.status == 'ENDED' else 'Not marked yet' }} ({{ summary.absent }})</h2>
+                {% if summary.absent_students %}
+                <table><thead><tr><th>Roll No</th><th>Name</th></tr></thead><tbody>
+                    {% for s in summary.absent_students %}<tr><td class="num">{{ s.rollno }}</td><td>{{ s.name }}</td></tr>{% endfor %}
+                </tbody></table>
+                {% else %}<p class="empty">Everyone is present.</p>{% endif %}
+            </section>
+        </div>
+
+        <div class="actions">
+            <a class="btn btn-outline" href="{{ url_for('teacher_dashboard') }}"><i class="fas fa-gauge-high"></i> Back to Dashboard</a>
+            <button type="button" class="btn btn-outline" id="printSummary"><i class="fas fa-print"></i> Print</button>
+            {% if can_end %}
+            <form method="post" action="{{ url_for('teacher_end_class', session_id=class_session.id) }}" data-confirm-end>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-end"><i class="fas fa-stop"></i> End Class</button>
+            </form>
+            {% endif %}
+        </div>
+    </main>
+    {% include '_end_class_dialog.html' %}
+    <script src="{{ url_for('static', filename='js/teacher_dashboard.js') }}"></script>
+    <script>
+        document.getElementById('printSummary').addEventListener('click', function () { window.print(); });
+    </script>
+</body>
+</html>

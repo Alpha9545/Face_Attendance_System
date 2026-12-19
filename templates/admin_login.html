@@ -240,6 +240,20 @@
         .shake {
             animation: shake 0.5s ease-in-out;
         }
+            .login-error {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fde3e1;
+            color: #8a1c13;
+            border-left: 4px solid #b42318;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+            font-size: .92rem;
+            text-align: left;
+        }
+        .login-error[hidden] { display: none; }
     </style>
 </head>
 <body>
@@ -263,9 +277,13 @@
         </div>
 
         <form method="POST" action="{{ url_for('admin_login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if error %}
+            <div class="login-error" role="alert" id="loginError"><i class="fas fa-circle-exclamation"></i> {{ error }}</div>
+            {% endif %}
             <div class="form-group">
                 <label for="username"><i class="fas fa-user"></i> Username</label>
-                <input type="text" id="username" name="username" class="form-control" placeholder="Enter admin username" required autofocus>
+                <input type="text" id="username" name="username" class="form-control" placeholder="Enter admin username" value="{{ account or '' }}" maxlength="50" required autofocus>
             </div>
 
             <div class="form-group">
@@ -301,6 +319,15 @@
         
 
         
+    </script>
+    <script>
+        // Hide the login error as soon as the user edits the form (the server checks again)
+        document.querySelectorAll('form input').forEach(function (input) {
+            input.addEventListener('input', function () {
+                var box = document.getElementById('loginError');
+                if (box) { box.hidden = true; }
+            });
+        });
     </script>
 </body>
 </html>

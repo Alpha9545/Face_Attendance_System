@@ -1,0 +1,62 @@
+{# "End This Class?" confirmation. Any form with data-confirm-end submits only after
+   "Yes, End Class" is chosen. Without JavaScript the form submits directly; the server
+   validates every end request either way. #}
+<dialog class="confirm-dialog" id="endClassDialog" aria-labelledby="endClassTitle" aria-describedby="endClassText">
+    <div class="confirm-icon" aria-hidden="true"><i class="fas fa-door-closed"></i></div>
+    <h2 id="endClassTitle">End This Class?</h2>
+    <p id="endClassText">Are you sure you want to end this class session? Students will no longer be able to mark attendance after the session ends.</p>
+    <div class="confirm-actions">
+        <button type="button" class="confirm-cancel" data-dialog-cancel>Cancel</button>
+        <button type="button" class="confirm-yes" data-dialog-confirm><i class="fas fa-stop"></i> Yes, End Class</button>
+    </div>
+</dialog>
+<style>
+    .confirm-dialog {
+        margin: auto;   /* pages reset * { margin: 0 }; a modal is centred by auto margins */
+        border: 0;
+        border-radius: 14px;
+        padding: 28px 26px 22px;
+        width: min(440px, calc(100vw - 32px));
+        box-shadow: 0 20px 50px rgba(16, 24, 40, .25);
+        text-align: center;
+        font-family: 'Inter', system-ui, sans-serif;
+        color: #1d2733;
+    }
+    .confirm-dialog::backdrop { background: rgba(16, 24, 40, .45); }
+    .confirm-icon { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; background: #fde3e1; color: #b42318; font-size: 1.4rem; }
+    .confirm-dialog h2 { font-family: 'Poppins', 'Inter', sans-serif; font-size: 1.25rem; font-weight: 600; margin: 0 0 8px; }
+    .confirm-dialog p { color: #667385; margin: 0; line-height: 1.5; }
+    .confirm-actions { display: flex; gap: 10px; justify-content: center; margin-top: 22px; flex-wrap: wrap; }
+    .confirm-actions button { font: inherit; font-weight: 600; font-size: .92rem; border-radius: 9px; padding: 10px 18px; min-height: 42px; cursor: pointer; border: 1px solid transparent; }
+    .confirm-cancel { background: #fff; border-color: #cfd7e2 !important; color: #1d2733; }
+    .confirm-cancel:hover { border-color: #1f5f99 !important; color: #1f5f99; }
+    .confirm-yes { background: #b42318; color: #fff; display: inline-flex; align-items: center; gap: 8px; }
+    .confirm-yes:hover { background: #912018; }
+    @media (max-width: 480px) { .confirm-actions button { flex: 1 1 100%; } }
+</style>
+<script>
+    (function () {
+        var dialog = document.getElementById('endClassDialog');
+        var pending = null;
+        document.querySelectorAll('form[data-confirm-end]').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (!dialog || typeof dialog.showModal !== 'function') { return; }
+                event.preventDefault();
+                pending = form;
+                dialog.showModal();
+                dialog.querySelector('[data-dialog-cancel]').focus();
+            });
+        });
+        if (!dialog) { return; }
+        dialog.querySelector('[data-dialog-cancel]').addEventListener('click', function () { pending = null; dialog.close(); });
+        dialog.querySelector('[data-dialog-confirm]').addEventListener('click', function () {
+            var form = pending;
+            pending = null;
+            dialog.close();
+            if (form) {
+                form.querySelectorAll('button[type=submit]').forEach(function (b) { b.disabled = true; });
+                form.submit();   // native submit: does not re-trigger the handler
+            }
+        });
+    }());
+</script>

@@ -158,6 +158,28 @@
             color: var(--dark-color);
         }
 
+        /* Active class sessions */
+        .sessions-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+            border-left: 4px solid #157a3a;
+        }
+
+        .sessions-section h3 { display: flex; align-items: center; gap: 10px; margin-bottom: .75rem; }
+        .sessions-section .muted { color: #6c757d; }
+        .sessions-table { width: 100%; border-collapse: collapse; }
+        .sessions-table th, .sessions-table td { padding: .7rem .8rem; text-align: left; border-bottom: 1px solid #e9ecef; }
+        .sessions-table th { background: #f8f9fa; font-weight: 600; }
+        .btn-end-session {
+            background: #b42318; color: #fff; border: 0; border-radius: 8px; padding: .5rem .9rem;
+            font: inherit; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-end-session:hover { background: #912018; }
+        .sessions-wrap { overflow-x: auto; }
+
         /* Filter Section */
         .filter-section {
             background: white;
@@ -359,6 +381,7 @@
     </style>
 </head>
 <body>
+    {% include '_notifications.html' %}
     <nav class="navbar">
         <div class="logo">
             <h2><a href="/"><i class="fas fa-camera"></i> Face Attendance System</a></h2>
@@ -406,7 +429,7 @@
 
 
         <!-- Charts Section -->
-        <div class="chart-container">
+        <!-- <div class="chart-container">
             <div class="chart-card">
                 <h3><i class="fas fa-chart-bar"></i> Class-wise Attendance</h3>
                 <div class="chart-wrapper">
@@ -419,10 +442,43 @@
                     <canvas id="attendanceChart"></canvas>
                 </div>
             </div>
-        </div>
+        </div> -->
 
 
         
+        <!-- Active class sessions (administrators may end any of them) -->
+        <div class="sessions-section" id="sessions">
+            <h3><i class="fas fa-chalkboard-user"></i> Active Class Sessions</h3>
+            {% if active_sessions is none %}
+            <p class="muted">Class sessions are not set up yet: apply database migration 004 (migrations/004_class_sessions.py).</p>
+            {% elif not active_sessions %}
+            <p class="muted">No class is in session right now.</p>
+            {% else %}
+            <div class="sessions-wrap">
+                <table class="sessions-table">
+                    <thead><tr><th>Class</th><th>Teacher</th><th>Started</th><th>Duration</th><th>Present</th><th></th></tr></thead>
+                    <tbody>
+                        {% for s in active_sessions %}
+                        <tr>
+                            <td>{{ s.class_name }}</td>
+                            <td>{{ s.teacher_name or '—' }}</td>
+                            <td>{{ s.started_at.strftime('%d-%m-%Y %H:%M') }}</td>
+                            <td>{{ (now - s.started_at).total_seconds()|duration }}</td>
+                            <td>{{ s.present }}</td>
+                            <td>
+                                <form method="post" action="{{ url_for('admin_end_session', session_id=s.id) }}" data-confirm-end>
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn-end-session"><i class="fas fa-stop"></i> End Class</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+
         <!-- Filter Section -->
         <div class="filter-section">
             <form method="GET" class="filter-form">
@@ -437,13 +493,13 @@
                 </div>
                 <div class="form-group">
                     <label for="date"><i class="fas fa-calendar"></i> Date</label>
-                    <input type="date" id="date" name="date" class="form-control" value="{{ request.args.get('date') }}">
+                    <input type="date" id="date" name="date" class="form-control" value="{{ request.args.get('date', '') }}">
                 </div>
                 <div class="action-buttons">
                     <button type="submit" class="btn btn-primary">
                         <i class="fas fa-search"></i> Filter
                     </button>
-                    <a href="/admin/download?class_name={{ request.args.get('class_name') }}&date={{ request.args.get('date') }}" class="btn btn-success">
+                    <a href="{{ url_for('admin_download', class_name=request.args.get('class_name', ''), date=request.args.get('date', '')) }}" class="btn btn-success">
                         <i class="fas fa-file-export"></i> Export CSV
                     </a>
                 </div>
@@ -485,9 +541,13 @@
     </div>
 
     <script>
+        // Charts only render when their canvases are on the page (the chart section is
+        // currently commented out above; without this check the script stopped here)
+        const classCanvas = document.getElementById('classChart');
+        const attendanceCanvas = document.getElementById('attendanceChart');
+
         // Class-wise Attendance Chart
-        const classCtx = document.getElementById('classChart').getContext('2d');
-        new Chart(classCtx, {
+        if (classCanvas) new Chart(classCanvas.getContext('2d'), {
             type: 'bar',
             data: {
                 labels: ['First Year', 'Second Year', 'Third Year'],
@@ -534,8 +594,7 @@
         });
 
         // Attendance Distribution Chart
-        const attendanceCtx = document.getElementById('attendanceChart').getContext('2d');
-        new Chart(attendanceCtx, {
+        if (attendanceCanvas) new Chart(attendanceCanvas.getContext('2d'), {
             type: 'pie',
             data: {
                 labels: ['Present', 'Absent'],
@@ -561,8 +620,12 @@
                         font: {
                             weight: 'bold'
                         },
+                        // Values are student counts, not percentages: show both correctly
                         formatter: (value, context) => {
-                            return `${context.chart.data.labels[context.dataIndex]}\n${value}%`;
+                            const data = context.chart.data.datasets[0].data;
+                            const total = data.reduce((a, b) => a + b, 0);
+                            const pct = total ? Math.round(value * 100 / total) : 0;
+                            return `${context.chart.data.labels[context.dataIndex]}\n${value} (${pct}%)`;
                         }
                     }
                 }
@@ -576,5 +639,6 @@
             row.style.animationDelay = `${index * 0.05}s`;
         });
     </script>
+    {% include '_end_class_dialog.html' %}
 </body>
 </html>
