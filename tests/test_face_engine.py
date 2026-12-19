@@ -24,9 +24,12 @@ os.chdir(PROJECT_ROOT)
 import app as appmod  # noqa: E402
 import face_engine  # noqa: E402
 import train_model  # noqa: E402
-from registration_harness import REAL_FACES, student_crops  # noqa: E402
+from registration_harness import REAL_FACES, real_students, student_crops  # noqa: E402
 
-STUDENTS = [d for d in sorted(os.listdir(REAL_FACES)) if len(os.listdir(os.path.join(REAL_FACES, d))) >= 20]
+STUDENTS = real_students()
+if len(STUDENTS) < 3:
+    # Face images are personal data and are not in git: these tests need a local copy
+    raise unittest.SkipTest('needs face images of at least 3 registered students in static/faces')
 A, B, C = STUDENTS[:3]   # three fully registered students
 
 

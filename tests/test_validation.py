@@ -206,7 +206,11 @@ class RouteValidationTests(unittest.TestCase):
 class TrainModelRobustnessTest(unittest.TestCase):
     def test_non_numeric_folder_is_skipped_not_fatal(self):
         src_faces = os.path.join(PROJECT_ROOT, 'static', 'faces')
-        sample = next(d for d in sorted(os.listdir(src_faces)) if is_valid_rollno(d))
+        samples = [d for d in sorted(os.listdir(src_faces))
+                   if is_valid_rollno(d) and os.path.isdir(os.path.join(src_faces, d))]
+        if not samples:
+            self.skipTest('needs face images of a registered student in static/faces (not in git)')
+        sample = samples[0]
         tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp, True)
         os.makedirs(os.path.join(tmp, 'static', 'faces'))

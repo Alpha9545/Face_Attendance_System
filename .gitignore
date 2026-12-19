@@ -8,3 +8,12 @@ instance/
 venv/
 .env/
 .DS_Store
+
+# Biometric / personal data: face images, the model trained from them, webcam snapshots
+static/faces/*
+!static/faces/.gitkeep
+trainer/*
+!trainer/.gitkeep
+capture.jpg
+instance/
+venv*/
